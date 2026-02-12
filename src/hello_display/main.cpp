@@ -1,31 +1,26 @@
 /*
  * T-Dongle-C5 Hello Display
- * LILYGO T-Dongle-C5 (ESP32-C5 + 0.96" ST7735 80x160)
- * Arduino + Arduino_GFX. Centered "hello Kayla" with a short color test.
- *
- * Until LilyGO publish official support, this is a community example.
- * Display driver: Arduino_GFX by moononournation
- * https://github.com/moononournation/Arduino_GFX
+ * Color test + "hello Kayla" centered on ST7735.
  */
 
 #include <Arduino.h>
 #include <Arduino_GFX_Library.h>
+#include <Adafruit_DotStar.h>
 
-// Pins from the C5 product image
-static constexpr int TFT_CS   = 10;  // IO10
-static constexpr int TFT_SCK  = 6;   // IO06
-static constexpr int TFT_MOSI = 2;   // IO02
-static constexpr int TFT_MISO = 7;   // IO07 (not really used)
-static constexpr int TFT_DC   = 3;   // IO03 (RS / D-C)
-static constexpr int TFT_RST  = 1;   // IO01
-static constexpr int TFT_BL   = 0;   // IO00 (backlight, active-LOW)
+static constexpr int TFT_CS   = 10;
+static constexpr int TFT_SCK  = 6;
+static constexpr int TFT_MOSI = 2;
+static constexpr int TFT_MISO = 7;
+static constexpr int TFT_DC   = 3;
+static constexpr int TFT_RST  = 1;
+static constexpr int TFT_BL   = 0;
+// Back LED: DI=2, CI=7 — shares MOSI/MISO with display.
+static Adafruit_DotStar rgbLed(1, 2, 7, DOTSTAR_BRG);
 
 Arduino_DataBus *bus = new Arduino_ESP32SPI(
   TFT_DC, TFT_CS, TFT_SCK, TFT_MOSI, TFT_MISO, FSPI, true);
-
 Arduino_GFX *gfx = new Arduino_ST7735(
-  bus, TFT_RST, 0, true, 80, 160,
-  26, 1, 26, 1, true);
+  bus, TFT_RST, 0, true, 80, 160, 26, 1, 26, 1, true);
 
 void setup()
 {
@@ -41,9 +36,13 @@ void setup()
     Serial.println("gfx->begin() failed");
     return;
   }
-
   digitalWrite(TFT_BL, LOW);
   gfx->setRotation(3);
+
+  // Turn off back LED (prevents random colors from display SPI on shared pins)
+  rgbLed.begin();
+  rgbLed.setPixelColor(0, 0);
+  rgbLed.show();
 
   gfx->fillScreen(0xF800);
   delay(500);
@@ -66,6 +65,8 @@ void setup()
 
   gfx->setCursor(x, y);
   gfx->print(msg);
+  rgbLed.setPixelColor(0, 0);
+  rgbLed.show();
 
   Serial.println("Done. You should see 'hello Kayla' on the display.");
 }

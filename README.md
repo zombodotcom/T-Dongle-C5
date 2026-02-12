@@ -10,21 +10,16 @@ Community examples and PlatformIO setup for the **LILYGO T-Dongle-C5** (ESP32-C5
 
 1. Clone this repo (or use your `t-dongle-c5` folder).
 2. Open the project in VS Code with PlatformIO.
-3. Build and upload (default env `t-dongle-c5` builds the `hello_display` example).
-4. Plug the dongle over USB; you should see a short color test then **"hello Kayla"** centered on the screen.
+3. Pick env from the status bar (**hello_display**, **game_of_life**, or **t-dongle-c5**), then Build and Upload.
+4. Plug the dongle over USB.
 
 ## Project layout
 
-- **`examples/hello_display/`** — Working “hello” demo: color test + centered text on the ST7735.
-- **`src/`** — Alternative main source; used only if you point `src_dir` back to `src` in `platformio.ini`.
-- **`platformio.ini`** — Default: `src_dir = examples/hello_display` so the example is what gets built.
+- **`src/<example_name>/`** — One folder per example, each with `main.cpp`. Each env includes only its folder via `build_src_filter`. Adding example 20 = one new folder + one new env block. No exclusions.
 
 ## Switching examples
 
-In `platformio.ini`, under `[platformio]`:
-
-- `src_dir = examples/hello_display` — build the hello display example (default).
-- Comment that line out to build from `src/` instead.
+Pick the env from the PlatformIO status bar dropdown: **hello_display**, **game_of_life**, or **t-dongle-c5**. Build and Upload compile and flash that example.
 
 ## Pinout (from product image)
 
@@ -37,6 +32,9 @@ In `platformio.ini`, under `[platformio]`:
 | TFT_RS/DC | 3    |
 | TFT_RST   | 1    |
 | TFT_BL    | 0 (active-LOW) |
+| Back LED (APA102) | DI=2, CI=7 (shared with MOSI/MISO) |
+
+The back APA102 shares pins with display SPI. Examples init it off via `Adafruit_DotStar`.
 
 ## Publishing this repo on GitHub
 

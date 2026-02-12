@@ -1,0 +1,38 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "PIO: Build game_of_life",
+      "type": "shell",
+      "command": "pio",
+      "args": ["run", "-e", "game_of_life"],
+      "group": "build",
+      "presentation": { "reveal": "silent" }
+    },
+    {
+      "label": "PIO: Upload game_of_life",
+      "type": "shell",
+      "command": "pio",
+      "args": ["run", "-e", "game_of_life", "-t", "upload"],
+      "group": { "kind": "test", "isDefault": true },
+      "dependsOn": "PIO: Build game_of_life",
+      "presentation": { "reveal": "always" }
+    },
+    {
+      "label": "PIO: Build hello_display",
+      "type": "shell",
+      "command": "pio",
+      "args": ["run", "-e", "hello_display"],
+      "group": "build",
+      "presentation": { "reveal": "silent" }
+    },
+    {
+      "label": "PIO: Upload hello_display",
+      "type": "shell",
+      "command": "pio",
+      "args": ["run", "-e", "hello_display", "-t", "upload"],
+      "dependsOn": "PIO: Build hello_display",
+      "presentation": { "reveal": "always" }
+    }
+  ]
+}

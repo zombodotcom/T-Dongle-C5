@@ -1,23 +1,21 @@
 # Examples
 
-Each example is a **folder with its own `main.cpp`**. You choose which one to build by **selecting the env** in the PlatformIO status bar (bottom left).
+Each example is a **folder under `src/`** with its own `main.cpp`:
 
-- **hello_display** → builds `examples/hello_display`
-- **t-dongle-c5** → builds root `src/`
+| Example        | Path                    | Env          |
+|----------------|-------------------------|--------------|
+| Hello Display  | `src/hello_display/`    | hello_display|
+| Game of Life   | `src/game_of_life/`     | game_of_life  |
 
-To add another example: create `examples/your_example/main.cpp`, then in `platformio.ini` add:
+**Adding a new example (scales to 20+):**
+
+1. Create `src/<example_name>/main.cpp`
+2. In `platformio.ini`, add one env block:
 
 ```ini
-[env:your_example]
+[env:<example_name>]
 extends = env:t-dongle-c5
-src_dir = examples/your_example
+build_src_filter = "-<*>" "+<example_name/**>"
 ```
 
-It will appear in the env dropdown automatically.
-
-## hello_display
-
-- **Path:** `hello_display/main.cpp`
-- **What it does:** Brings up the 0.96" ST7735 with correct offsets and rotation, runs a short red → green → blue → black color test, then draws **"hello Kayla"** centered in green on black.
-
-To change the text or colors, edit `hello_display/main.cpp`.
+No exclusions. No changes to other envs. Pick the env from the dropdown → Build/Upload.
