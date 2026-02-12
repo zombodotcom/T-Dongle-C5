@@ -1,11 +1,12 @@
 /*
  * Conway's Game of Life — T-Dongle-C5
- * Toroidal grid, 4x4 pixel cells. Dense random + gliders/blinkers.
+ * Toroidal grid, 1px cells. Dense random + gliders/blinkers.
+ * Back LED kept off via SPI (shared pins — see README).
  */
 
 #include <Arduino.h>
+#include <SPI.h>
 #include <Arduino_GFX_Library.h>
-#include <Adafruit_DotStar.h>
 
 static constexpr int TFT_CS   = 10;
 static constexpr int TFT_SCK  = 6;
@@ -14,13 +15,19 @@ static constexpr int TFT_MISO = 7;
 static constexpr int TFT_DC   = 3;
 static constexpr int TFT_RST  = 1;
 static constexpr int TFT_BL   = 0;
-// Back LED: DI=2, CI=7 — shares MOSI/MISO with display. Re-send off after each draw.
-static Adafruit_DotStar rgbLed(1, 2, 7, DOTSTAR_BRG);
 
 Arduino_DataBus *bus = new Arduino_ESP32SPI(
   TFT_DC, TFT_CS, TFT_SCK, TFT_MOSI, TFT_MISO, FSPI, true);
 Arduino_GFX *gfx = new Arduino_ST7735(
   bus, TFT_RST, 0, true, 80, 160, 26, 1, 26, 1, true);
+
+static void setLed(uint8_t r, uint8_t g, uint8_t b) {
+  SPI.beginTransaction(SPISettings(4000000, MSBFIRST, SPI_MODE0));
+  SPI.transfer(0x00); SPI.transfer(0x00); SPI.transfer(0x00); SPI.transfer(0x00);
+  SPI.transfer(0xFF); SPI.transfer(b); SPI.transfer(g); SPI.transfer(r);
+  SPI.transfer(0xFF); SPI.transfer(0xFF); SPI.transfer(0xFF); SPI.transfer(0xFF);
+  SPI.endTransaction();
+}
 
 // Grid: 160 cols x 80 rows = 160x80 with 1px cells (lots of stuff)
 static constexpr int COLS = 160;
@@ -62,7 +69,11 @@ static void step() {
 }
 
 static void draw() {
-  for (int i = 0; i < W * H; i++) fb[i] = 0x0000;
+  // Use 0x0001 (near-black) instead of 0x0000 for dead cells — avoids APA102 start
+  // frame (0x00,0x00,0x00,0x00) that display pixel data would otherwise form,
+  // which the LED interprets and causes flicker. fillScreen avoids this by
+  // repeating one color; draw16bitRGBBitmap sends varied pixels.
+  for (int i = 0; i < W * H; i++) fb[i] = 0x0001;
   for (int c = 0; c < COLS; c++)
     for (int r = 0; r < ROWS; r++) {
       uint8_t v = grid[cur][c][r];
@@ -75,8 +86,7 @@ static void draw() {
   gfx->draw16bitRGBBitmap(0, 0, fb, W, H);
   scrollX = (scrollX + 1) % W;
   scrollY = (scrollY + 1) % H;
-  rgbLed.setPixelColor(0, 0);
-  rgbLed.show();
+  setLed(0, 0, 0);
 }
 
 // Glider (3x3)
@@ -124,9 +134,8 @@ void setup() {
   digitalWrite(TFT_BL, LOW);
   gfx->setRotation(3);
 
-  rgbLed.begin();
-  rgbLed.setPixelColor(0, 0);
-  rgbLed.show();
+  SPI.begin(6, 7, 2, -1);  // same pins as display (ESP32-C5 default is wrong)
+  setLed(0, 0, 0);        // back LED off
 
   seedRandom();
   draw();

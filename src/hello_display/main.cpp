@@ -1,11 +1,12 @@
 /*
  * T-Dongle-C5 Hello Display
  * Color test + "hello Kayla" centered on ST7735.
+ * Back LED kept off via SPI (shared pins — see README).
  */
 
 #include <Arduino.h>
+#include <SPI.h>
 #include <Arduino_GFX_Library.h>
-#include <Adafruit_DotStar.h>
 
 static constexpr int TFT_CS   = 10;
 static constexpr int TFT_SCK  = 6;
@@ -14,13 +15,19 @@ static constexpr int TFT_MISO = 7;
 static constexpr int TFT_DC   = 3;
 static constexpr int TFT_RST  = 1;
 static constexpr int TFT_BL   = 0;
-// Back LED: DI=2, CI=7 — shares MOSI/MISO with display.
-static Adafruit_DotStar rgbLed(1, 2, 7, DOTSTAR_BRG);
 
 Arduino_DataBus *bus = new Arduino_ESP32SPI(
   TFT_DC, TFT_CS, TFT_SCK, TFT_MOSI, TFT_MISO, FSPI, true);
 Arduino_GFX *gfx = new Arduino_ST7735(
   bus, TFT_RST, 0, true, 80, 160, 26, 1, 26, 1, true);
+
+static void setLed(uint8_t r, uint8_t g, uint8_t b) {
+  SPI.beginTransaction(SPISettings(4000000, MSBFIRST, SPI_MODE0));
+  SPI.transfer(0x00); SPI.transfer(0x00); SPI.transfer(0x00); SPI.transfer(0x00);
+  SPI.transfer(0xFF); SPI.transfer(b); SPI.transfer(g); SPI.transfer(r);
+  SPI.transfer(0xFF); SPI.transfer(0xFF); SPI.transfer(0xFF); SPI.transfer(0xFF);
+  SPI.endTransaction();
+}
 
 void setup()
 {
@@ -39,10 +46,8 @@ void setup()
   digitalWrite(TFT_BL, LOW);
   gfx->setRotation(3);
 
-  // Turn off back LED (prevents random colors from display SPI on shared pins)
-  rgbLed.begin();
-  rgbLed.setPixelColor(0, 0);
-  rgbLed.show();
+  SPI.begin(6, 7, 2, -1);  // same pins as display (ESP32-C5 default is wrong)
+  setLed(0, 0, 0);         // back LED off
 
   gfx->fillScreen(0xF800);
   delay(500);
@@ -65,8 +70,7 @@ void setup()
 
   gfx->setCursor(x, y);
   gfx->print(msg);
-  rgbLed.setPixelColor(0, 0);
-  rgbLed.show();
+  setLed(0, 0, 0);
 
   Serial.println("Done. You should see 'hello Kayla' on the display.");
 }

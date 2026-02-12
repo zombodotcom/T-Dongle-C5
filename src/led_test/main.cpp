@@ -1,84 +1,37 @@
 /*
  * LED Test — T-Dongle-C5
- * NO DISPLAY. Isolated test to figure out back LED pins and protocol.
- * Cycles through configs every 4s. Watch Serial and LED — when LED is steady/off, that config works.
+ * NO DISPLAY. APA102 DI=2 CI=6 — cycles R, G, B, Yellow, Cyan, Magenta, Off.
  */
 
 #include <Arduino.h>
 #include <Adafruit_DotStar.h>
-#include <Adafruit_NeoPixel.h>
 
-// Known: DI=2, CI=7. Test both APA102 (2,7), APA102 (2,6), and WS2812 on 2.
-#define DI_PIN 2
-#define CI_PIN 7
+static Adafruit_DotStar rgbLed(1, 2, 6, DOTSTAR_BRG);
 
-// APA102: DI=2, CI=7
-static Adafruit_DotStar apa102_2_7(1, DI_PIN, CI_PIN, DOTSTAR_BRG);
-// APA102: DI=2, CI=6 (SCK)
-static Adafruit_DotStar apa102_2_6(1, DI_PIN, 6, DOTSTAR_BRG);
-// WS2812: single wire on DI
-static Adafruit_NeoPixel ws2812(1, DI_PIN, NEO_GRB + NEO_KHZ800);
-
-enum Config { APA102_2_7, APA102_2_6, WS2812_DI2, N_CONFIGS };
-
-void setOff_APA102(Adafruit_DotStar& strip) {
-  strip.begin();
-  strip.setPixelColor(0, 0);
-  strip.show();
-}
-
-void setColor_APA102(Adafruit_DotStar& strip, uint8_t r, uint8_t g, uint8_t b) {
-  strip.setPixelColor(0, r, g, b);
-  strip.show();
-}
-
-void setOff_WS2812(Adafruit_NeoPixel& strip) {
-  strip.begin();
-  strip.setPixelColor(0, 0);
-  strip.show();
-}
-
-void setColor_WS2812(Adafruit_NeoPixel& strip, uint8_t r, uint8_t g, uint8_t b) {
-  strip.setPixelColor(0, r, g, b);
-  strip.show();
-}
-
-void runConfig(Config c) {
-  switch (c) {
-    case APA102_2_7:
-      Serial.println(">>> APA102 DI=2 CI=7 (BLUE 2s, then OFF)");
-      setColor_APA102(apa102_2_7, 0, 0, 255);
-      delay(2000);
-      setOff_APA102(apa102_2_7);
-      break;
-    case APA102_2_6:
-      Serial.println(">>> APA102 DI=2 CI=6 (BLUE 2s, then OFF)");
-      setColor_APA102(apa102_2_6, 0, 0, 255);
-      delay(2000);
-      setOff_APA102(apa102_2_6);
-      break;
-    case WS2812_DI2:
-      Serial.println(">>> WS2812 DI=2 only (BLUE 2s, then OFF)");
-      setColor_WS2812(ws2812, 0, 0, 255);
-      delay(2000);
-      setOff_WS2812(ws2812);
-      break;
-    default:
-      break;
-  }
-}
+static const uint8_t COLORS[][3] = {
+  {255, 0, 0},    // Red
+  {0, 255, 0},    // Green
+  {0, 0, 255},    // Blue
+  {255, 255, 0},  // Yellow
+  {0, 255, 255},  // Cyan
+  {255, 0, 255},  // Magenta
+  {0, 0, 0},      // Off
+};
+#define N_COLORS 7
 
 void setup() {
   Serial.begin(115200);
   delay(500);
-  Serial.println("\n\n=== T-Dongle-C5 LED Test (no display) ===");
-  Serial.println("Cycles: APA102(2,7) -> APA102(2,6) -> WS2812(2)");
-  Serial.println("When LED shows steady BLUE then OFF, that config works.\n");
+  pinMode(0, OUTPUT);  // TFT_BL active-LOW
+  digitalWrite(0, HIGH);  // backlight OFF
+  rgbLed.begin();
+  Serial.println("\n\n=== T-Dongle-C5 LED Cycle (R G B Y C M Off) ===\n");
 }
 
 void loop() {
-  for (int i = 0; i < N_CONFIGS; i++) {
-    runConfig((Config)i);
-    delay(2000);  // hold OFF 2s between configs
+  for (int i = 0; i < N_COLORS; i++) {
+    rgbLed.setPixelColor(0, COLORS[i][0], COLORS[i][1], COLORS[i][2]);
+    rgbLed.show();
+    delay(500);
   }
 }

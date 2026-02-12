@@ -1,6 +1,6 @@
 # Game of Life
 
-Conway's Game of Life on the T-Dongle-C5 display.
+Conway's Game of Life on the T-Dongle-C5 display. Back LED kept off via SPI (shared pins with display). Uses `0x0001` (near-black) for dead cells instead of `0x0000` to avoid APA102 flicker when using `draw16bitRGBBitmap` (see main README).
 
 **Features:**
 - 160×80 toroidal grid (1px cells) — edges wrap
