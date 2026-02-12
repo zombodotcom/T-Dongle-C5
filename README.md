@@ -46,7 +46,7 @@ In `platformio.ini`, under `[platformio]`:
    git init
    git add .
    git commit -m "Initial: T-Dongle-C5 PlatformIO + hello_display example"
-   git remote add origin https://github.com/YOUR_USER/T-Dongle-C5.git
+   git remote add origin https://github.com/zombodotcom/T-Dongle-C5.git
    git branch -M main
    git push -u origin main
    ```
