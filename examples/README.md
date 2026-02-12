@@ -23,4 +23,7 @@ build_src_filter = "-<*>" "+<example_name/**>"
 
 No exclusions. No changes to other envs. Pick the env from the dropdown → Build/Upload.
 
-**Shared pins tip:** When using `draw16bitRGBBitmap` with the back LED off, use `0x0001` for black instead of `0x0000` to avoid APA102 flicker. See main README → Back LED.
+**T-Dongle-C5 tips:**
+- **Shared pins:** Display and back LED share MOSI/SCK. Use `SPI.begin(6, 7, 2, -1)` and drive the LED via `SPI.transfer()` when the display is in use.
+- **`draw16bitRGBBitmap` + LED off:** Use `0x0001` for black instead of `0x0000` to avoid APA102 flicker. See main README → Back LED.
+- **C5 has no FPU:** For compute-heavy code, fixed-point math is ~3–5× faster than float.

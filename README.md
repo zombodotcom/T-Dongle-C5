@@ -6,6 +6,11 @@ Community examples and PlatformIO setup for the **LILYGO T-Dongle-C5** (ESP32-C5
 - **Display driver:** [Arduino_GFX](https://github.com/moononournation/Arduino_GFX) by moononournation (used here via GitHub, not the PIO registry)
 - **Platform:** [pioarduino/platform-espressif32](https://github.com/pioarduino/platform-espressif32) for ESP32-C5 in Arduino
 
+## ESP32-C5 hardware notes
+
+- **Single-core RISC-V** — no second core; avoid dual-core task splitting.
+- **No hardware FPU** — float math is software-emulated. For compute-heavy code (e.g. Mandelbrot), **fixed-point math** (Q4.28, Q16.16) gives ~3–5× speedup over float.
+
 ## Quick start
 
 1. Clone this repo (or use your `t-dongle-c5` folder).
@@ -42,12 +47,14 @@ The back APA102 LED shares **MOSI (2)** and **SCK (6)** with the display SPI. Be
 2. **APA102 over SPI** — Send APA102 frames (start, LED data, end) with `SPI.transfer()`. The display's CS stays high, so only the LED receives the data.
 
 **Example usage:**
-- **Display-only** (`hello_display`, `game_of_life`): use `setLed(0,0,0)` after each draw to keep the LED off.
+- **Display-only** (`hello_display`, `game_of_life`, `mandelbrot`): use `setLed(0,0,0)` after each draw to keep the LED off.
 - **Display + LED** (`led_display_cycle`): uses `setLed(r,g,b)` to cycle complementary colors.
 - **LED-only** (`led_test`): no display; Adafruit DotStar on pins 2/6 works fine.
 
 **Avoiding LED flicker with `draw16bitRGBBitmap`:**  
 `fillScreen` sends one repeated color, so its data rarely forms valid APA102 frames. But `draw16bitRGBBitmap` sends varied pixels — pure black `0x0000` gives `0x00,0x00,0x00,0x00`, which is the APA102 start frame the LED interprets, causing flicker. Use **`0x0001` (near-black)** instead of `0x0000` for backgrounds; it's visually identical but avoids that pattern.
+
+**Why LED-only can use DotStar:** When the display is not used, the APA102 shares pins with nothing, so Adafruit DotStar bit-banging works. When the display drives SPI, you must use `SPI.transfer()` for the LED instead.
 
 ## Publishing this repo on GitHub
 
